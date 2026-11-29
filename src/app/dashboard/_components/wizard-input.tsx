@@ -5,7 +5,7 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Toggle } from "@/components/ui/toggle";
 import { createTransaction } from "@/features/transaction/action";
-import { handleWizardInput } from "@/features/transaction/ai/chat";
+import { handleWizardInput, handleWizardTools } from "@/features/transaction/ai/wizard";
 import { generateEmbedding } from "@/features/transaction/ai/embedding";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
@@ -15,6 +15,7 @@ import { Dispatch, KeyboardEvent, SetStateAction } from "react";
 import { Controller, useForm } from "react-hook-form";
 import { toast } from "sonner";
 import z from "zod";
+import Markdown from "react-markdown";
 
 const formSchema = z.object({
   message: z.string().min(1, "Message is required"),
@@ -26,20 +27,16 @@ export default function WizardInput({ refetch }: { refetch: () => void }) {
     defaultValues: {
       message: "",
     },
-});
+  });
 
   const { mutate, isPending } = useMutation({
-    mutationFn: async (message: string) => {
-      const aiResponse = await handleWizardInput(message);
-
-      if (!aiResponse) {
-        throw new Error("Failed to process AI input");
-      }
-
-      return createTransaction(aiResponse);
-    },
-    onSuccess: () => {
-      toast.success("Transaction created successfully!");
+    mutationFn: handleWizardTools,
+    onSuccess: (response) => {
+      toast.success(
+        <div className="response-ai w-full!">
+          <Markdown>{response}</Markdown>
+        </div>,
+      );
       refetch();
       form.reset();
     },
