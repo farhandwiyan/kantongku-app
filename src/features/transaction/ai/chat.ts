@@ -4,7 +4,7 @@ import { Conversation } from "@/app/types/ai";
 import { createAI } from "./instance";
 import z from "zod";
 import { createClient } from "@/lib/supabase/server";
-import { generateEmbedding } from "./embedding";
+import { findEmbedding, generateEmbedding } from "./embedding";
 import { Transaction } from "@/app/types/transaction";
 
 export async function handleChat(
@@ -133,21 +133,7 @@ async function personalizedChat(
   isThinking?: boolean,
 ) {
   const ai = createAI();
-
-  const supabase = await createClient();
-
-  const queryEmbedding = await generateEmbedding(query);
-
-  const { data, error } = await supabase.rpc("match_transactions", {
-    query_embedding: queryEmbedding,
-    match_threshold: 0.3,
-    match_count: 15,
-  });
-
-  if (error) {
-    throw new Error("Failed to perform vector search.");
-  }
-
+  const data = await findEmbedding(query);
   let contextData = ``;
 
   if (!data || data.length === 0) {
@@ -243,72 +229,4 @@ export async function* handleChatStreaming(
       }
     }
   }
-}
-
-const transactionSchema = z.object({
-  amount: z.number().default(0).describe("Transaction nominal"),
-  type: z.enum(["income", "expense"]).describe("Type of transaction"),
-  category: z
-    .enum([
-      "Food & Drink",
-      "Transportation",
-      "Entertaiment",
-      "Shopping",
-      "Housing",
-      "Salary",
-      "Education",
-      "Other",
-    ])
-    .describe("Category of transaction"),
-  date: z.string().describe("The date of transaction in YYYY-MM-DD"),
-  description: z.string().describe("Short text for describing transaction"),
-});
-
-export async function handleWizardInput(message: string) {
-  const contents = `
-  <role>    
-    You are an AI Wizard Finance asistant, who can extract transaction details from text.
-  </role>
-  
-  <instruction>
-    Extract the transaction details from the following text and return it as a structure JSON object.
-    The JSON object must have exactly these fields:
-    - "amount": a number representing the cost (positive). Use 0 if not provided.
-    - "type": type of transaction, either 'income' or 'expense'.
-    - "category": choose the most appropriate category from this exact list:
-                  'Food & Drink','Shopping','Housing','Transportation','Entertainment','Salary','Education', 'Other'.
-    - "description": a short string describing the transaction, first letter capitalized.
-    - "date": date of transaction in YYYY-MM-DD format.
-              Assume the current date if relative terms like 'today' or 'just now'. If not define use current date.
-  </instruction>
-
-  <context>
-    Current Date: ${new Date().toISOString()}
-  </context>
-
-  <input>
-    Text to extract: ${message}
-  </input>
-
-  <outputFormat>
-    Respond with only the raw JSON object, no markdown blocks, no text before or after.
-  </outputFormat>
-  `;
-
-  const ai = createAI();
-  const response = await ai.models.generateContent({
-    model: "gemini-3.5-flash",
-    contents,
-    config: {
-      responseMimeType: "application/json",
-      responseSchema: z.toJSONSchema(transactionSchema),
-    },
-  });
-
-  const transaction = transactionSchema.parse(JSON.parse(`${response.text}`));
-  if (transaction.amount <= 0) {
-    throw new Error("Cannot create transaction with invalid amount");
-  }
-
-  return transaction;
 }

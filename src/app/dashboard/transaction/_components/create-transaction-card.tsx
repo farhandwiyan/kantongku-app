@@ -83,7 +83,7 @@ export default function CreateTrasactionCard({
   };
 
   return (
-    <Card className="w-full gap-2">
+    <Card className="w-full gap-2 h-fit">
       <CardHeader className="gap            <Card-0">
         <CardTitle>Create Trasanction</CardTitle>
         <CardDescription>Add a new financial activity.</CardDescription>
