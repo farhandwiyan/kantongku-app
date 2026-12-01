@@ -5,7 +5,10 @@ import { Card, CardContent } from "@/components/ui/card";
 import { Field } from "@/components/ui/field";
 import { Toggle } from "@/components/ui/toggle";
 import { createTransaction } from "@/features/transaction/action";
-import { handleWizardInput, handleWizardTools } from "@/features/transaction/ai/wizard";
+import {
+  handleWizardInput,
+  handleWizardTools,
+} from "@/features/transaction/ai/wizard";
 import { generateEmbedding } from "@/features/transaction/ai/embedding";
 import { cn } from "@/lib/utils";
 import { zodResolver } from "@hookform/resolvers/zod";
