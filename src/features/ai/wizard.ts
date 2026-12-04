@@ -1,39 +1,24 @@
 "use server";
 
-import z, { promise } from "zod";
+import z from "zod";
 import { createAI } from "./instance";
 import { Content, FunctionDeclaration, Type } from "@google/genai";
 import {
   createTransaction,
   deleteTransaction,
   updateTransaction,
-} from "../action";
+} from "../transaction/action";
 import { findEmbedding } from "./embedding";
 import {
   createTransactionDeclaration,
   deleteTransactionDeclaration,
   getTransactionDeclaration,
   updateTransactionDeclaration,
-} from "./functionTransaction";
-
-const transactionSchema = z.object({
-  amount: z.number().default(0).describe("Transaction nominal"),
-  type: z.enum(["income", "expense"]).describe("Type of transaction"),
-  category: z
-    .enum([
-      "Food & Drink",
-      "Transportation",
-      "Entertaiment",
-      "Shopping",
-      "Housing",
-      "Salary",
-      "Education",
-      "Other",
-    ])
-    .describe("Category of transaction"),
-  date: z.string().describe("The date of transaction in YYYY-MM-DD"),
-  description: z.string().describe("Short text for describing transaction"),
-});
+} from "./function-transaction";
+import {
+  CATEGORIES,
+  transactionSchema,
+} from "@/constants/transaction-constant";
 
 export async function handleWizardInput(message: string) {
   const contents = `
@@ -47,7 +32,7 @@ export async function handleWizardInput(message: string) {
     - "amount": a number representing the cost (positive). Use 0 if not provided.
     - "type": type of transaction, either 'income' or 'expense'.
     - "category": choose the most appropriate category from this exact list:
-                  'Food & Drink','Shopping','Housing','Transportation','Entertainment','Salary','Education', 'Other'.
+                  ${CATEGORIES.join(",")}
     - "description": a short string describing the transaction, first letter capitalized.
     - "date": date of transaction in YYYY-MM-DD format.
               Assume the current date if relative terms like 'today' or 'just now'. If not define use current date.
@@ -86,19 +71,45 @@ export async function handleWizardInput(message: string) {
   return "Create transaction success";
 }
 
-export async function handleWizardTools(message: string) {
-  const contents: Content[] = [
-    {
-      role: "user",
-      parts: [
-        {
-          text: `
+export async function handleWizardTools(formData: FormData) {
+  const file = formData.get("file") as File;
+  const type = formData.get("type") as "audio" | "text";
+  const request = formData.get("request") as string;
+  if (type === "audio" && !file) {
+    throw new Error("No file uploaded");
+  }
+
+  let mimeType = "";
+  let base64Data = "";
+
+  if (type === "audio") {
+    mimeType = file.type;
+    base64Data = Buffer.from(await file.arrayBuffer()).toString("base64");
+  }
+
+  let contents: Content[] = [];
+
+  contents.push({
+    role: "user",
+    parts: [
+      ...(type === "audio"
+        ? [
+            {
+              inlineData: {
+                mimeType,
+                data: base64Data,
+              },
+            },
+          ]
+        : []),
+      {
+        text: `
             <role>    
-                You are an AI Wizard Finance asistant, who can extract transaction details from text.
+                You are an AI Wizard Finance asistant, who can extract transaction details from ${type}.
             </role>
             
             <instruction>
-                - Extract the transaction details from the following text.
+                - Extract the transaction details from ${type === "text" ? "the following text" : "the audio file"} in bahasa Indonesia.
                 - If request is to update or delete transaction, you must call function get_transaction first to find out which transaction will be updated or deleted.
                 - When update transaction, args must return from get_transaction with fully like in schema.
                 - The final response if there are no more functions being called is as simple as possible.
@@ -108,14 +119,17 @@ export async function handleWizardTools(message: string) {
                 Current Date: ${new Date().toISOString()}
             </context>
 
-            <input>
-                Text to extract: ${message}
-            </input>
+            ${
+              type === "text" &&
+              `<input>
+                Text to extract: ${request}
+              </input>`
+            }  
             `,
-        },
-      ],
-    },
-  ];
+      },
+    ],
+  });
+
   const ai = createAI();
 
   let running = true;
