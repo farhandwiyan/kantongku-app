@@ -2,7 +2,7 @@
 
 import { Transaction } from "@/app/types/transaction";
 import { createClient } from "@/lib/supabase/server";
-import { generateEmbedding } from "./ai/embedding";
+import { generateEmbedding } from "../ai/embedding";
 
 export async function getBalanceSummary() {
   const supabase = await createClient();
@@ -45,7 +45,7 @@ export async function getTransactions(params?: {
     .order("date")
     .order("created_at", {
       ascending: true,
-});
+    });
 
   if (search) {
     query = query.ilike("description", `%${search}%`);
