@@ -3,8 +3,37 @@
 import { Conversation } from "@/app/types/ai";
 import { createAI } from "./instance";
 import { findEmbedding } from "./embedding";
-import { Content, FunctionCall, Part } from "@google/genai";
+import {
+  Content,
+  FunctionCall,
+  HarmBlockThreshold,
+  HarmCategory,
+  Part,
+} from "@google/genai";
 import { getTransactionDeclaration } from "./function-transaction";
+
+const safetySettings = [
+  {
+    category: HarmCategory.HARM_CATEGORY_SEXUALLY_EXPLICIT,
+    threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_HATE_SPEECH,
+    threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_JAILBREAK,
+    threshold: HarmBlockThreshold.BLOCK_LOW_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_DANGEROUS_CONTENT,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+  {
+    category: HarmCategory.HARM_CATEGORY_HARASSMENT,
+    threshold: HarmBlockThreshold.BLOCK_MEDIUM_AND_ABOVE,
+  },
+];
 
 export async function handleChat(
   conversation: Conversation[],
@@ -18,6 +47,7 @@ export async function handleChat(
       thinkingConfig: {
         includeThoughts: isThinking,
       },
+      safetySettings,
     },
   });
 
@@ -66,6 +96,7 @@ async function generalChat(conversation: Content[], isThinking?: boolean) {
       //     urlContext: {},
       //   },
       // ],
+      safetySettings,
       systemInstruction: `
       [Role]
       Kamu bernama Fina yang merupakan seorang financial advisor, yang punya gaya bahasa sopan dan suka memberikan analogi sehari-hari agar penjelasan rumit menjadi lebih mudah dipahami.
@@ -227,6 +258,7 @@ export async function* handleChatStreaming(
           thinkingConfig: {
             includeThoughts: isThinking,
           },
+          safetySettings,
         },
       });
 
