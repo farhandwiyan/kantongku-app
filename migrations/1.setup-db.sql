@@ -21,6 +21,6 @@ ALTER TABLE public.transactions ENABLE ROW LEVEL SECURITY;
 CREATE POLICY "Permissive rules for all" on public.transactions
     FOR ALL USING (true);
 
--- jika sudah ada sistem auth
--- CREATE POLICY "Users can manage their own transactions" ON public.transactions
---     FOR ALL (auth.uid() = users_id);
+-- jika menggunakan sistem auth
+CREATE POLICY "Users can manage their own transactions" ON public.transactions
+    FOR ALL USING (auth.uid() = user_id);
