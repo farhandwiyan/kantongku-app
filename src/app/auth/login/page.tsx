@@ -16,9 +16,9 @@ import {
   FieldLabel,
 } from "@/components/ui/field";
 import { Input } from "@/components/ui/input";
-import { authLogin, authRegister } from "@/features/auth/action";
+import { authLogin } from "@/features/auth/action";
 import { zodResolver } from "@hookform/resolvers/zod";
-import { useMutation } from "@tanstack/react-query";
+import { useMutation, useQueryClient } from "@tanstack/react-query";
 import { Loader2, Wallet } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
@@ -43,9 +43,12 @@ export default function LoginPage() {
     },
   });
 
+  const queryClient = useQueryClient();
+  
   const { mutate, isPending } = useMutation({
     mutationFn: (data: z.infer<typeof formSchema>) => authLogin(data),
     onSuccess: () => {
+      queryClient.clear();
       toast.success("Login successful! Redirecting to dashboard...");
       router.push("/dashboard");
       router.refresh();
