@@ -36,7 +36,7 @@ const formSchema = z
   })
   .refine((data) => data.password === data.confirm_password, {
     message: "Password do not match",
-    path: ["confirmPassword"],
+    path: ["confirm_password"],
   });
 
 export default function RegisterPage() {
@@ -179,12 +179,12 @@ export default function RegisterPage() {
                 render={({ field, fieldState }) => (
                   <Field className="gap-1">
                     <FieldLabel htmlFor="confirm_password">
-                      Conform Password
+                      Confirm Password
                     </FieldLabel>
                     <Input
                       {...field}
                       id="confirm_password"
-                      type="confirm_password"
+                      type="password"
                       placeholder="Repeat your password"
                       disabled={isPending}
                       required
