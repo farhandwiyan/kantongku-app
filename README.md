@@ -78,7 +78,9 @@ Aplikasi ini memanfaatkan SDK `@google/genai` dengan pemilihan model yang disesu
 kantongku-app/
 ├── migrations/                          # Skrip SQL inisialisasi basis data Supabase
 │   ├── 1.setup-db.sql                   # Skema tabel transactions, ekstensi vector, & kebijakan RLS
-│   └── 2.setup-vector.sql               # Fungsi RPC match_transactions untuk pencarian vektor
+│   ├── 2.setup-vector.sql               # Fungsi RPC match_transactions untuk pencarian vektor
+│   ├── 3.auth-permission.sql            # Kebijakan RLS per pengguna pada tabel transactions
+│   └── 4.setup-session.sql              # Skema tabel chat_sessions & kebijakan RLS per pengguna
 ├── public/                              # Aset statis publik
 ├── src/
 │   ├── proxy.ts                         # Konvensi Proxy Next.js 16 (pengganti middleware)
@@ -86,10 +88,6 @@ kantongku-app/
 │   │   ├── globals.css                  # Konfigurasi Tailwind v4, tema warna, & utility .response-ai
 │   │   ├── layout.tsx                   # Root layout (Font, QueryProvider, TooltipProvider, Toaster)
 │   │   ├── page.tsx                     # Halaman landing utama
-│   │   ├── types/                       # Definisi tipe TypeScript global
-│   │   │   ├── ai.d.ts                  # Tipe Conversation
-│   │   │   ├── auth.d.ts                # Tipe User
-│   │   │   └── transaction.d.ts         # Tipe Transaction
 │   │   ├── auth/                        # Rute autentikasi
 │   │   │   ├── callback/route.ts        # Route handler callback verifikasi email Supabase
 │   │   │   ├── login/page.tsx           # Halaman login
@@ -105,6 +103,8 @@ kantongku-app/
 │   │       │   ├── file-dropzone-input.tsx # Komponen drag & drop pemindai struk multimodal
 │   │       │   ├── generative-content.tsx  # Komponen pembuat grafik AI (Bar & Pie Chart)
 │   │       │   └── wizard-input.tsx     # Input AI Wizard (teks & perekam suara)
+│   │       ├── profile/                 # Rute manajemen profil & keamanan akun
+│   │       │   └── page.tsx             # Halaman ubah info akun & kata sandi
 │   │       └── transaction/             # Rute manajemen transaksi
 │   │           ├── page.tsx             # Halaman daftar transaksi
 │   │           └── _components/         # Komponen khusus transaksi
@@ -115,7 +115,7 @@ kantongku-app/
 │   │               └── update-transaction-dialog.tsx# Dialog ubah transaksi
 │   ├── components/
 │   │   ├── layout/
-│   │   │   └── app-sidebar.tsx          # Navigasi sidebar aplikasi
+│   │   │   └── app-sidebar.tsx          # Navigasi sidebar aplikasi, info akun, & logout
 │   │   └── ui/                          # Komponen UI reusable (Shadcn UI)
 │   ├── config/
 │   │   └── environment.ts               # Pengelolaan variabel lingkungan (env)
@@ -131,7 +131,7 @@ kantongku-app/
 │   │   │   ├── multimodal.ts            # Ekstraksi data struk dari file multimodal
 │   │   │   └── wizard.ts                # AI Wizard input & multi-turn function calling
 │   │   ├── auth/
-│   │   │   └── action.ts                # Server actions registrasi & login Supabase
+│   │   │   └── action.ts                # Server actions registrasi, login, profil, & data user
 │   │   └── transaction/
 │   │       └── action.ts                # Server actions CRUD transaksi & ringkasan saldo
 │   ├── hooks/
@@ -139,8 +139,12 @@ kantongku-app/
 │   ├── lib/
 │   │   ├── utils.ts                     # Fungsi utilitas (cn, format mata uang convertToIDR)
 │   │   └── supabase/                    # Konfigurasi klien Supabase (browser, server, & proxy)
-│   └── providers/
-│       └── query-client.tsx             # Provider TanStack React Query
+│   ├── providers/
+│   │   └── query-client.tsx             # Provider TanStack React Query
+│   └── types/                           # Definisi tipe TypeScript global
+│       ├── ai.d.ts                      # Tipe Conversation
+│       ├── auth.d.ts                    # Tipe User & UserUpdated
+│       └── transaction.d.ts             # Tipe Transaction
 ├── .env.example                         # Contoh konfigurasi variabel lingkungan
 ├── components.json                      # Konfigurasi Shadcn UI
 ├── next.config.ts                       # Konfigurasi Next.js (React Compiler & bodySizeLimit 5 MB)
@@ -176,6 +180,8 @@ GOOGLE_GEN_AI_API_KEY=<google-gemini-api-key>
 Jalankan skrip SQL berikut secara berurutan melalui **SQL Editor** di dashboard Supabase Anda:
 1. `migrations/1.setup-db.sql` — Membuat ekstensi `vector`, tabel `transactions`, dan kebijakan RLS.
 2. `migrations/2.setup-vector.sql` — Membuat fungsi RPC `match_transactions` untuk pencarian kemiripan vektor.
+3. `migrations/3.auth-permission.sql` — Mengatur kebijakan RLS per pengguna pada tabel `transactions`.
+4. `migrations/4.setup-session.sql` — Membuat tabel `chat_sessions` beserta kebijakan RLS per pengguna.
 
 ### 5. Menjalankan Server Pengembangan
 ```bash
