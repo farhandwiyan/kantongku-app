@@ -1,6 +1,6 @@
 "use server";
 
-import { User, UserUpdated } from "@/app/types/auth";
+import { User, UserUpdated } from "@/types/auth";
 import { createClient } from "@/lib/supabase/server";
 import { headers } from "next/headers";
 
@@ -42,15 +42,18 @@ export async function authLogin(user: User) {
   return data;
 }
 
-export async function updateUser(type: "info" | "password", payload: UserUpdated) {
+export async function updateUser(
+  type: "info" | "password",
+  payload: UserUpdated,
+) {
   const supabase = await createClient();
   let newData =
     type === "info"
       ? {
-          data: {...payload},
+          data: { ...payload },
         }
       : {
-          password: payload.password
+          password: payload.password,
         };
   const { data, error } = await supabase.auth.updateUser(newData);
 

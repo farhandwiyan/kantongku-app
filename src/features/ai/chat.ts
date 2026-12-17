@@ -1,6 +1,6 @@
 "use server";
 
-import { Conversation } from "@/app/types/ai";
+import { ChatSession, Conversation } from "@/types/ai";
 import { createAI } from "./instance";
 import { findEmbedding } from "./embedding";
 import {
@@ -11,6 +11,8 @@ import {
   Part,
 } from "@google/genai";
 import { getTransactionDeclaration } from "./function-transaction";
+import { createClient } from "@/lib/supabase/server";
+import { getUserData } from "../auth/action";
 
 const safetySettings = [
   {
@@ -326,4 +328,79 @@ export async function* handleChatStreaming(
       }
     }
   }
+}
+
+export async function createChatSession(title: string = "New Conversation") {
+  const supabase = await createClient();
+  const user = await getUserData();
+
+  if (!user) throw new Error("Unauthorized");
+
+  const { data, error } = await supabase
+    .from("chat_sessions")
+    .insert({
+      title,
+      user_id: user.id,
+      messages: [],
+    })
+    .select("*")
+    .single();
+
+  if (error) throw new Error(error.message);
+
+  return data;
+}
+
+export async function updateChatSession(id: string, messages: Conversation[]) {
+  const supabase = await createClient();
+  const user = await getUserData();
+
+  if (!user) throw new Error("Unauthorized");
+
+  const { error, success } = await supabase
+    .from("chat_sessions")
+    .update({
+      messages,
+      updated_at: new Date().toISOString(),
+    })
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) throw new Error(error.message);
+
+  return { success };
+}
+
+export async function getChatSession() {
+  const supabase = await createClient();
+  const user = await getUserData();
+
+  if (!user) throw new Error("Unauthorized");
+
+  const { data, error } = await supabase
+    .from("chat_sessions")
+    .select("*")
+    .eq("user_id", user.id)
+    .order("updated_at", { ascending: false });
+
+  if (error) throw new Error(error.message);
+
+  return data || [];
+}
+
+export async function deleteChatSession(id: string) {
+  const supabase = await createClient();
+  const user = await getUserData();
+
+  if (!user) throw new Error("Unauthorized");
+
+  const { error, success } = await supabase
+    .from("chat_sessions")
+    .delete()
+    .eq("id", id)
+    .eq("user_id", user.id);
+
+  if (error) throw new Error(error.message);
+
+  return { success };
 }
