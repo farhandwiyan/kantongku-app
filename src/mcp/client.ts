@@ -58,7 +58,7 @@ export async function logoutFromMcp() {
 export function getMcpAuthStatus() {
   if (cacheSession) {
     return {
-      isAunthenticated: true,
+      isAuthenticated: true,
       email: cacheSession.userEmail,
       userId: cacheSession.userId,
     };
