@@ -1,166 +1,256 @@
-# Kantongku
+<div align="center">
 
-**Kantongku** adalah aplikasi pelacak keuangan pribadi (*personal finance tracker*) berbasis web yang terintegrasi dengan kecerdasan buatan (AI). Aplikasi ini dirancang untuk membantu pengguna mencatat pemasukan dan pengeluaran, memindai struk transaksi secara otomatis, memvisualisasikan wawasan keuangan dalam bentuk grafik dinamis, serta berkonsultasi dengan asisten keuangan AI berbasis data transaksi pribadi.
+# 💰 Kantongku
+
+**Aplikasi pelacak keuangan pribadi (*personal finance tracker*) berbasis web yang terintegrasi dengan AI & Model Context Protocol (MCP).**
+
+Catat pemasukan dan pengeluaran, pindai struk otomatis, buat grafik wawasan dinamis, konsultasi dengan asisten keuangan AI (*Fina*), dan hubungkan data keuanganmu langsung ke aplikasi AI eksternal melalui MCP.
+
+<p>
+  <img src="https://img.shields.io/badge/Next.js-16.2.6-000000?style=for-the-badge&logo=next.js&logoColor=white" alt="Next.js" />
+  <img src="https://img.shields.io/badge/React-19.2.4-149ECA?style=for-the-badge&logo=react&logoColor=white" alt="React" />
+  <img src="https://img.shields.io/badge/TypeScript-5-3178C6?style=for-the-badge&logo=typescript&logoColor=white" alt="TypeScript" />
+  <img src="https://img.shields.io/badge/Tailwind_CSS-v4-06B6D4?style=for-the-badge&logo=tailwindcss&logoColor=white" alt="Tailwind CSS" />
+  <img src="https://img.shields.io/badge/Supabase-PostgreSQL_%2B_pgvector-3FCF8E?style=for-the-badge&logo=supabase&logoColor=white" alt="Supabase" />
+  <img src="https://img.shields.io/badge/Google_Gemini-GenAI_SDK-4285F4?style=for-the-badge&logo=googlegemini&logoColor=white" alt="Google Gemini" />
+  <img src="https://img.shields.io/badge/MCP-Server_Enabled-111827?style=for-the-badge&logo=modelcontextprotocol&logoColor=white" alt="MCP Server" />
+</p>
+
+<p>
+  <a href="#-fitur-utama">Fitur</a> •
+  <a href="#-mcp-server-model-context-protocol">MCP Server</a> •
+  <a href="#-model-ai-yang-digunakan">Model AI</a> •
+  <a href="#-tech-stack">Tech Stack</a> •
+  <a href="#-struktur-folder">Struktur Folder</a> •
+  <a href="#-cara-menjalankan-secara-lokal">Instalasi</a> •
+  <a href="#-skrip-yang-tersedia">Skrip</a>
+</p>
+
+</div>
 
 ---
 
-## Fitur yang Tersedia
+## ✨ Fitur Utama
 
-### 1. Autentikasi & Keamanan Akun
-- **Registrasi & Login Pengguna** (`/auth/register` dan `/auth/login`): Pendaftaran akun baru (nama lengkap, email, nomor telepon, dan kata sandi) serta masuk menggunakan Supabase Auth.
-- **Verifikasi Callback** (`/auth/callback`): Penanganan penukaran kode autentikasi sesi dari tautan verifikasi email.
-- **Proteksi Rute Otomatis** (`src/proxy.ts` & `src/lib/supabase/proxy.ts`): Pengguna yang belum masuk akan otomatis diarahkan ke `/auth/login` saat mengakses `/dashboard/*`, dan pengguna yang sudah masuk akan diarahkan ke `/dashboard` saat membuka halaman `/auth/*`.
-- **Row Level Security (RLS)**: Kebijakan akses basis data di PostgreSQL/Supabase untuk melindungi data transaksi pengguna.
+### 🔐 1. Autentikasi, Profil & Keamanan Akun
+- **Registrasi & Login** (`/auth/register`, `/auth/login`): Pendaftaran akun (nama lengkap, email, nomor telepon, kata sandi) dan masuk menggunakan Supabase Auth.
+- **Verifikasi Email Callback** (`/auth/callback`): Penukaran kode autentikasi sesi dari tautan verifikasi email.
+- **Manajemen Profil & Keamanan** (`/dashboard/profile`): Ubah informasi akun (*Account Information*) dan kata sandi (*Security Settings*), lengkap dengan info akun aktif & tombol *Sign Out* di sidebar.
+- **Proteksi Rute Otomatis** (`src/proxy.ts` & `src/lib/supabase/proxy.ts`): Mengarahkan pengguna yang belum login ke `/auth/login` saat mengakses `/dashboard/*`, dan mengarahkan pengguna yang sudah login ke `/dashboard` saat membuka `/auth/*`.
+- **Row Level Security (RLS) Per Pengguna**: Isolasi data berbasis `auth.uid() = user_id` pada tabel `transactions` dan `chat_sessions` di Supabase.
 
-### 2. Dashboard Keuangan (`/dashboard`)
-- **Ringkasan Saldo (*Balance Card*)**: Menampilkan total **Saving** (tabungan bersih), **Income** (total pemasukan), dan **Expenses** (total pengeluaran) dalam format mata uang Rupiah (IDR).
-- **AI Wizard Input (Teks & Suara)**: Kolom input pintar yang tersedia di Dashboard dan halaman Transaksi. Pengguna dapat mengetik perintah bahasa alami maupun merekam suara (*voice recording* via `MediaRecorder`) untuk menambah, mengubah, atau menghapus transaksi secara otomatis.
-- **Generative AI Insight (Grafik Dinamis)**: Menghasilkan visualisasi grafik **Bar Chart** atau **Pie Chart** secara otomatis dari riwayat transaksi berdasarkan permintaan pengguna.
+### 📊 2. Dashboard Keuangan (`/dashboard`)
+- **Ringkasan Saldo (*Balance Card*)**: Menampilkan total **Saving** (tabungan bersih), **Income** (pemasukan), dan **Expenses** (pengeluaran) dalam format Rupiah (IDR).
+- **AI Wizard Input (Teks & Suara)**: Kolom input pintar di Dashboard dan halaman Transaksi. Mendukung perintah bahasa alami maupun rekaman suara (`MediaRecorder`) untuk menambah, mengubah, atau menghapus transaksi secara otomatis.
+- **Generative AI Insight (Grafik Dinamis)**: Menghasilkan visualisasi **Bar Chart** atau **Pie Chart** secara otomatis dari riwayat transaksi berdasarkan permintaan pengguna.
 
-### 3. Manajemen Transaksi (`/dashboard/transaction`)
-- **CRUD Transaksi Lengkap**: Menambah, melihat, mengubah (*Update Dialog*), dan menghapus (*Delete Dialog*) data transaksi dengan validasi formulir.
-- **Pencarian & Paginasi**: Tabel transaksi dilengkapi pencarian berdasarkan deskripsi (*debounced search*), navigasi halaman (*pagination*), dan pengaturan jumlah baris per halaman (`1`, `10`, `20`, `50`, `100`).
-- **Pemindai Struk Multimodal (*Receipt Scanner*)**: Mendukung unggah atau *drag & drop* file struk berformat **PDF, gambar, audio, maupun video** (maksimal 5 MB) untuk mengekstrak nominal, tipe, kategori, tanggal, serta deskripsi dan langsung mengisi formulir transaksi.
-- **Embedding Otomatis**: Setiap transaksi yang dibuat atau diperbarui otomatis dikonversi menjadi vektor *embedding* (768 dimensi) dan disimpan di kolom `pgvector` untuk mendukung pencarian semantik AI.
+### 🧾 3. Manajemen Transaksi (`/dashboard/transaction`)
+- **CRUD Transaksi Lengkap**: Tambah, lihat, ubah (*Update Dialog*), dan hapus (*Delete Dialog*) transaksi dengan validasi skema Zod.
+- **8 Kategori Bawaan**: `Food & Drink`, `Shopping`, `Housing`, `Transportation`, `Entertainment`, `Salary`, `Education`, dan `Others`.
+- **Pencarian & Paginasi**: Pencarian deskripsi (*debounced search*), navigasi halaman (*pagination*), serta pilihan jumlah baris (`1`, `10`, `20`, `50`, `100`).
+- **Pemindai Struk Multimodal (*Receipt Scanner*)**: Unggah atau *drag & drop* berkas **PDF, gambar, audio, maupun video** (maks. 5 MB) untuk mengekstrak nominal, tipe, kategori, tanggal, dan deskripsi langsung ke formulir.
+- **Embedding Otomatis**: Setiap transaksi yang dibuat atau diperbarui otomatis dikonversi menjadi vektor *embedding* **768 dimensi** di `pgvector` untuk pencarian semantik.
 
-### 4. AI Financial Advisor Chatbot (*Fina*)
+### 🤖 4. AI Financial Advisor Chatbot (*Fina*)
 - Dapat diakses dari seluruh halaman dashboard melalui tombol mengambang di pojok kanan bawah (*Drawer*).
-- **Mode General**: Konsultasi keuangan umum (dana darurat, tabungan, pengelolaan utang, dan investasi) dengan bahasa Indonesia yang santai, sopan, dan profesional.
-- **Mode Personal**: Analisis data keuangan pribadi pengguna secara langsung menggunakan *Multi-Turn Function Calling* (`get_transaction`) dan pencarian vektor Supabase (`match_transactions`).
-- **Streaming & Thinking Mode**: Jawaban ditampilkan secara *real-time* (*streaming*), dirender dengan format Markdown yang rapi, serta dilengkapi tombol *toggle* **Thinking Mode** untuk menampilkan alur berpikir AI dalam komponen *Collapsible*.
-- **Safety Settings**: Dilengkapi konfigurasi penyaringan konten berbahaya (*safety settings*) dari Google GenAI pada seluruh fungsi percakapan.
+- **Mode Personal *(default)***: Menganalisis data transaksi pribadi pengguna menggunakan *Multi-Turn Function Calling* (`get_transaction`) dan pencarian vektor Supabase (`match_transactions`).
+- **Mode General**: Konsultasi keuangan umum (dana darurat, tabungan, utang, investasi) dengan bahasa Indonesia yang santai, sopan, dan profesional.
+- **Riwayat & Persistensi Sesi Chat**: Percakapan tersimpan otomatis di tabel `chat_sessions` (lengkap dengan tampilan *Chat History*, *New Chat*, highlight sesi aktif, dan dialog konfirmasi hapus sesi).
+- **Streaming & Thinking Mode**: Jawaban tampil *real-time* dalam format Markdown, dilengkapi tombol *toggle* **Thinking Mode** untuk melihat alur berpikir AI dalam komponen *Collapsible*.
+- **Safety Settings**: Penyaringan konten berbahaya dari Google GenAI pada seluruh fungsi percakapan.
 
 ---
 
-## Model AI yang Digunakan
+## 🔌 MCP Server (Model Context Protocol)
 
-Aplikasi ini memanfaatkan SDK `@google/genai` dengan pemilihan model yang disesuaikan untuk masing-masing fitur yang telah tersedia:
+Kantongku menyediakan **MCP Server** (`kantongku-app-mcp` `v1.0.0`) agar aplikasi AI eksternal (seperti **Claude Desktop**, **Cursor**, **Antigravity**, atau **MCP Inspector**) dapat terhubung langsung untuk memeriksa saldo, memfilter transaksi, dan melakukan pencarian semantik.
+
+```mermaid
+flowchart LR
+  Client["AI Client / MCP Inspector"]
+  Client -->|"STDIO (Lokal)"| Stdio["src/mcp/index.ts"]
+  Client -->|"Streamable HTTP (/mcp)"| Http["src/app/mcp/route.ts"]
+  Stdio --> Server["createMcpServer (src/mcp/server.ts)"]
+  Http --> Server
+  Server --> Tools["tools.ts (6 Tools)"]
+  Tools --> McpClient["src/mcp/client.ts"]
+  McpClient --> Supabase[("Supabase Auth, DB & pgvector")]
+  McpClient --> Gemini["Gemini Embedding 2"]
+```
+
+### Mode Transport yang Didukung
+
+| Transport | Entry Point | Keterangan |
+| :--- | :--- | :--- |
+| **Streamable HTTP** | `src/app/mcp/route.ts` (`/mcp`) | Endpoint Next.js (`GET`, `POST`, `DELETE`) bersifat *stateless* (`sessionIdGenerator: undefined`, `enableJsonResponse: true`) menggunakan `WebStandardStreamableHTTPServerTransport`. Cocok untuk akses jarak jauh/deployment. |
+| **STDIO** | `src/mcp/index.ts` | Berjalan sebagai proses lokal via `StdioServerTransport` (memuat `.env.local` dan `.env` melalui `dotenv`). Cocok untuk integrasi desktop lokal tanpa perlu server HTTP. |
+
+### Daftar MCP Tools (`src/mcp/tools.ts`)
+
+| Tool | Parameter | Deskripsi |
+| :--- | :--- | :--- |
+| `login` | `email` *(wajib)*, `password` *(wajib)* | Masuk ke akun Kantongku via Supabase Auth untuk mengaktifkan sesi MCP. |
+| `logout` | — | Keluar dan menghapus sesi MCP aktif. |
+| `get_auth_status` | — | Mengecek status autentikasi sesi MCP saat ini. |
+| `get_balance_summary` | — | Mengambil ringkasan total pemasukan (`totalIncome`), pengeluaran (`totalExpense`), dan tabungan bersih (`savings`). |
+| `get_transactions` | `search?`, `category?`, `type?` (`income` \| `expense`), `page?` *(default: `1`)*, `limit?` *(default: `10`, maks: `100`)* | Mengambil daftar transaksi dengan filter kata kunci, kategori, tipe, dan paginasi. |
+| `semantic_search_transactions` | `query` *(wajib)*, `limit?` *(default: `10`, maks: `50`)* | Mencari transaksi secara semantik menggunakan *vector embedding* (`match_threshold: 0.6`). Otomatis *fallback* ke pencarian teks `getTransactions` jika embedding tidak tersedia. |
+
+> [!NOTE]
+> Modul `src/mcp/resources.ts` (`registerResources`) dan `src/mcp/prompts.ts` (`registerPrompts`) sudah disiapkan sebagai kerangka untuk pengembangan *resources* dan *prompts* berikutnya.
+
+### Menguji MCP Server dengan MCP Inspector
+
+**1. Via Streamable HTTP**
+```bash
+# Terminal 1 — jalankan server Next.js
+npm run dev
+
+# Terminal 2 — buka MCP Inspector
+npm run test-mcp
+```
+Di UI Inspector, pastikan **Transport Type** diset ke **Streamable HTTP** dengan URL `http://localhost:3000/mcp`, lalu klik **Connect**.
+
+**2. Via STDIO**
+```bash
+npm run test-mcp:stdio
+```
+
+> [!TIP]
+> Karena transport STDIO hanya menerima JSON-RPC murni pada `stdout`, pastikan tidak ada output banner `npm` yang ikut tercetak. Jika muncul error parsing JSON di Inspector, ubah **Command** menjadi `npx` dan **Arguments** menjadi `tsx src/mcp/index.ts` (atau jalankan `npm` dengan argumen `run --silent mcp`).
+
+---
+
+## 🧠 Model AI yang Digunakan
+
+Kantongku memanfaatkan SDK `@google/genai` dengan pemilihan model yang disesuaikan untuk masing-masing fitur:
 
 | Fitur | Fungsi & Lokasi File | Model AI | Peran / Kapabilitas |
 | :--- | :--- | :--- | :--- |
-| **AI Financial Advisor Chatbot** *(General & Personal)* | `handleChat`, `generalChat`, `handleChatStreaming` (`src/features/ai/chat.ts`) | `gemini-3.5-flash` | Respons *streaming*, riwayat percakapan *multi-turn*, *Thinking Mode*, *Safety Settings*, dan *Function Calling* (`get_transaction`). |
+| **AI Financial Advisor Chatbot** *(General & Personal)* | `handleChat`, `generalChat`, `handleChatStreaming` (`src/features/ai/chat.ts`) | `gemini-3.5-flash` | Respons *streaming*, riwayat *multi-turn*, *Thinking Mode*, *Safety Settings*, dan *Function Calling* (`get_transaction`). |
 | **AI Wizard Input** *(Teks & Suara)* | `handleWizardInput`, `handleWizardTools` (`src/features/ai/wizard.ts`) | `gemini-3.5-flash` | Memproses input teks dan audio (*inlineData*) untuk eksekusi CRUD transaksi dengan *Multi-Turn Function Calling*. |
-| **Generative AI Insight** *(Bar & Pie Chart)* | `generateChart` (`src/features/ai/generative-content.ts`) | `gemini-3.5-flash` | Menganalisis konteks transaksi relevan dan menghasilkan keluaran JSON terstruktur (*responseSchema*) untuk grafik. |
-| **Pemindai Struk** *(Receipt Scanner)* | `extractReceiptData` (`src/features/ai/multimodal.ts`) | `gemini-3.5-flash-lite` | Ekstraksi data transaksi secara cepat dari berkas multimodal (PDF, gambar, audio, video). |
-| **Vector Embedding & Pencarian Semantik** | `generateEmbedding`, `findEmbedding` (`src/features/ai/embedding.ts`) | `gemini-embedding-2` | Menghasilkan vektor berdimensi `768` untuk disimpan di `pgvector` dan dicocokkan melalui RPC `match_transactions`. |
+| **Generative AI Insight** *(Bar & Pie Chart)* | `generateChart` (`src/features/ai/generative-content.ts`) | `gemini-3.5-flash` | Menganalisis transaksi relevan dan menghasilkan JSON terstruktur (*responseSchema*) untuk grafik. |
+| **Pemindai Struk** *(Receipt Scanner)* | `extractReceiptData` (`src/features/ai/multimodal.ts`) | `gemini-3.5-flash-lite` | Ekstraksi data transaksi cepat dari berkas multimodal (PDF, gambar, audio, video). |
+| **Vector Embedding & Pencarian Semantik** | `generateEmbedding`, `findEmbedding` (`src/features/ai/embedding.ts`), `generateEmbeddingMCP` (`src/mcp/client.ts`) | `gemini-embedding-2` | Menghasilkan vektor berdimensi `768` untuk `pgvector` dan dicocokkan melalui RPC `match_transactions`. |
 
 ---
 
-## Tech Stack
+## 🧰 Tech Stack
 
-### Framework & Bahasa
-- **Next.js 16.2.6** (App Router, Turbopack, Server Actions, Proxy convention, React Compiler)
-- **React 19.2.4** & **TypeScript 5**
-
-### Styling & Komponen UI
-- **Tailwind CSS v4** & **tw-animate-css**
-- **Shadcn UI** & **Radix UI** (Dialog, Drawer via **Vaul**, Select, Collapsible, Popover, Sidebar, Table, Toggle, Tooltip, dll.)
-- **Lucide React** (Ikon)
-- **Recharts** (Visualisasi grafik Bar & Pie Chart)
-- **React Markdown** (Rendering jawaban Markdown dari AI)
-- **Sonner** (Notifikasi *toast*)
-
-### State Management, Form & Validasi
-- **TanStack React Query v5** (Manajemen *fetching*, mutasi, dan *caching* data)
-- **React Hook Form** & **@hookform/resolvers**
-- **Zod v4** (Validasi skema formulir dan validasi keluaran terstruktur AI)
-- **date-fns** & **react-day-picker** (Pengolahan tanggal & *Date Picker*)
-
-### Backend, Basis Data & AI
-- **Supabase** (`@supabase/supabase-js`, `@supabase/ssr`) — PostgreSQL, Supabase Auth, Row Level Security (RLS), dan ekstensi **pgvector**
-- **Google GenAI SDK** (`@google/genai`) — Integrasi model Gemini untuk *chat*, *function calling*, multimodal, *structured output*, dan *embedding*
+| Kategori | Teknologi |
+| :--- | :--- |
+| **Framework & Bahasa** | **Next.js 16.2.6** (App Router, Turbopack, Server Actions, Proxy convention, React Compiler), **React 19.2.4**, **TypeScript 5** |
+| **Styling & UI** | **Tailwind CSS v4**, **tw-animate-css**, **Shadcn UI**, **Radix UI** (Dialog, Select, Collapsible, Popover, Sidebar, Table, Toggle, Tooltip, dll.), **Vaul** (Drawer), **Lucide React**, **Recharts**, **React Markdown**, **Sonner** |
+| **State, Form & Validasi** | **TanStack React Query v5**, **React Hook Form**, **@hookform/resolvers**, **Zod v4**, **date-fns**, **react-day-picker** |
+| **Backend, DB & AI** | **Supabase** (`@supabase/supabase-js`, `@supabase/ssr` — PostgreSQL, Auth, RLS, `pgvector`), **Google GenAI SDK** (`@google/genai`) |
+| **MCP & Tooling** | **@modelcontextprotocol/sdk**, **@modelcontextprotocol/inspector**, **dotenv**, **tsx** |
 
 ---
 
-## Struktur Folder
+## 📁 Struktur Folder
+
+<details>
+<summary>Klik untuk melihat struktur direktori lengkap</summary>
 
 ```text
 kantongku-app/
-├── migrations/                          # Skrip SQL inisialisasi basis data Supabase
-│   ├── 1.setup-db.sql                   # Skema tabel transactions, ekstensi vector, & kebijakan RLS
-│   ├── 2.setup-vector.sql               # Fungsi RPC match_transactions untuk pencarian vektor
-│   ├── 3.auth-permission.sql            # Kebijakan RLS per pengguna pada tabel transactions
-│   └── 4.setup-session.sql              # Skema tabel chat_sessions & kebijakan RLS per pengguna
-├── public/                              # Aset statis publik
+├── migrations/                                 # Skrip SQL inisialisasi basis data Supabase
+│   ├── 1.setup-db.sql                          # Skema tabel transactions, ekstensi vector, & kebijakan RLS
+│   ├── 2.setup-vector.sql                      # Fungsi RPC match_transactions untuk pencarian vektor
+│   ├── 3.auth-permission.sql                   # Kebijakan RLS per pengguna pada tabel transactions
+│   └── 4.setup-session.sql                     # Skema tabel chat_sessions & kebijakan RLS per pengguna
+├── public/                                     # Aset statis publik
 ├── src/
-│   ├── proxy.ts                         # Konvensi Proxy Next.js 16 (pengganti middleware)
-│   ├── app/                             # Next.js App Router
-│   │   ├── globals.css                  # Konfigurasi Tailwind v4, tema warna, & utility .response-ai
-│   │   ├── layout.tsx                   # Root layout (Font, QueryProvider, TooltipProvider, Toaster)
-│   │   ├── page.tsx                     # Halaman landing utama
-│   │   ├── auth/                        # Rute autentikasi
-│   │   │   ├── callback/route.ts        # Route handler callback verifikasi email Supabase
-│   │   │   ├── login/page.tsx           # Halaman login
-│   │   │   └── register/page.tsx        # Halaman registrasi
-│   │   └── dashboard/                   # Rute dashboard (terproteksi autentikasi)
-│   │       ├── layout.tsx               # Layout dashboard (AppSidebar & ChatBotDrawer)
-│   │       ├── page.tsx                 # Halaman utama dashboard
-│   │       ├── _components/             # Komponen khusus dashboard
-│   │       │   ├── balance-card.tsx     # Kartu ringkasan Saving, Income, dan Expenses
-│   │       │   ├── chatbot-drawer.tsx   # Drawer chatbot AI (streaming, thinking, mode chat)
-│   │       │   ├── chatbot-textarea.tsx # Input pesan chat, toggle thinking, & pemilih mode
-│   │       │   ├── dashboard-content.tsx# Kontainer konten dashboard & query ringkasan saldo
-│   │       │   ├── file-dropzone-input.tsx # Komponen drag & drop pemindai struk multimodal
-│   │       │   ├── generative-content.tsx  # Komponen pembuat grafik AI (Bar & Pie Chart)
-│   │       │   └── wizard-input.tsx     # Input AI Wizard (teks & perekam suara)
-│   │       ├── profile/                 # Rute manajemen profil & keamanan akun
-│   │       │   └── page.tsx             # Halaman ubah info akun & kata sandi
-│   │       └── transaction/             # Rute manajemen transaksi
-│   │           ├── page.tsx             # Halaman daftar transaksi
-│   │           └── _components/         # Komponen khusus transaksi
-│   │               ├── create-transaction-card.tsx  # Form tambah transaksi & pemindai struk
-│   │               ├── delete-transaction-dialog.tsx# Dialog konfirmasi hapus transaksi
-│   │               ├── transaction-table.tsx        # Tabel transaksi, pencarian, & paginasi
-│   │               ├── transaction.tsx              # Kontainer halaman transaksi
-│   │               └── update-transaction-dialog.tsx# Dialog ubah transaksi
+│   ├── proxy.ts                                # Konvensi Proxy Next.js 16 (pengganti middleware)
+│   ├── app/                                    # Next.js App Router
+│   │   ├── globals.css                         # Konfigurasi Tailwind v4, tema warna, & utility .response-ai
+│   │   ├── layout.tsx                          # Root layout (Font, QueryProvider, TooltipProvider, Toaster)
+│   │   ├── page.tsx                            # Halaman landing utama
+│   │   ├── auth/                               # Rute autentikasi
+│   │   │   ├── callback/route.ts               # Route handler callback verifikasi email Supabase
+│   │   │   ├── login/page.tsx                  # Halaman login
+│   │   │   └── register/page.tsx               # Halaman registrasi
+│   │   ├── mcp/                                # Endpoint MCP Streamable HTTP
+│   │   │   └── route.ts                        # Handler GET, POST, DELETE untuk /mcp
+│   │   └── dashboard/                          # Rute dashboard (terproteksi autentikasi)
+│   │       ├── layout.tsx                      # Layout dashboard (AppSidebar & ChatBotDrawer)
+│   │       ├── page.tsx                        # Halaman utama dashboard
+│   │       ├── _components/                    # Komponen khusus dashboard
+│   │       │   ├── balance-card.tsx            # Kartu ringkasan Saving, Income, dan Expenses
+│   │       │   ├── chatbot-drawer.tsx          # Drawer chatbot AI (riwayat sesi, streaming, thinking, mode)
+│   │       │   ├── chatbot-textarea.tsx        # Input pesan chat, toggle thinking, & pemilih mode
+│   │       │   ├── dashboard-content.tsx       # Kontainer konten dashboard & query ringkasan saldo
+│   │       │   ├── delete-chat-session-dialog.tsx # Dialog konfirmasi hapus sesi chat
+│   │       │   ├── file-dropzone-input.tsx     # Komponen drag & drop pemindai struk multimodal
+│   │       │   ├── generative-content.tsx      # Komponen pembuat grafik AI (Bar & Pie Chart)
+│   │       │   └── wizard-input.tsx            # Input AI Wizard (teks & perekam suara)
+│   │       ├── profile/                        # Rute manajemen profil & keamanan akun
+│   │       │   └── page.tsx                    # Halaman ubah info akun & kata sandi
+│   │       └── transaction/                    # Rute manajemen transaksi
+│   │           ├── page.tsx                    # Halaman daftar transaksi
+│   │           └── _components/                # Komponen khusus transaksi
+│   │               ├── create-transaction-card.tsx   # Form tambah transaksi & pemindai struk
+│   │               ├── delete-transaction-dialog.tsx # Dialog konfirmasi hapus transaksi
+│   │               ├── transaction-table.tsx         # Tabel transaksi, pencarian, & paginasi
+│   │               ├── transaction.tsx               # Kontainer halaman transaksi
+│   │               └── update-transaction-dialog.tsx # Dialog ubah transaksi
 │   ├── components/
 │   │   ├── layout/
-│   │   │   └── app-sidebar.tsx          # Navigasi sidebar aplikasi, info akun, & logout
-│   │   └── ui/                          # Komponen UI reusable (Shadcn UI)
+│   │   │   └── app-sidebar.tsx                 # Navigasi sidebar aplikasi, info akun, & logout
+│   │   └── ui/                                 # Komponen UI reusable (Shadcn UI)
 │   ├── config/
-│   │   └── environment.ts               # Pengelolaan variabel lingkungan (env)
+│   │   └── environment.ts                      # Pengelolaan variabel lingkungan (env)
 │   ├── constants/
-│   │   └── transaction-constant.ts      # Daftar kategori & skema Zod transaksi
-│   ├── features/                        # Logika bisnis & Server Actions
-│   │   ├── ai/                          # Modul layanan AI (Gemini)
-│   │   │   ├── chat.ts                  # Chatbot General & Personal (streaming + function calling)
-│   │   │   ├── embedding.ts             # Pembuatan embedding & pencarian vektor Supabase
-│   │   │   ├── function-transaction.ts  # Deklarasi tool/function Gemini untuk CRUD transaksi
-│   │   │   ├── generative-content.ts    # Generasi data grafik berbasis AI
-│   │   │   ├── instance.ts              # Inisialisasi klien GoogleGenAI
-│   │   │   ├── multimodal.ts            # Ekstraksi data struk dari file multimodal
-│   │   │   └── wizard.ts                # AI Wizard input & multi-turn function calling
+│   │   └── transaction-constant.ts             # Daftar kategori & skema Zod transaksi
+│   ├── features/                               # Logika bisnis & Server Actions
+│   │   ├── ai/                                 # Modul layanan AI (Gemini)
+│   │   │   ├── chat.ts                         # Chatbot & CRUD sesi chat (streaming + function calling)
+│   │   │   ├── embedding.ts                    # Pembuatan embedding & pencarian vektor Supabase
+│   │   │   ├── function-transaction.ts         # Deklarasi tool/function Gemini untuk CRUD transaksi
+│   │   │   ├── generative-content.ts           # Generasi data grafik berbasis AI
+│   │   │   ├── instance.ts                     # Inisialisasi klien GoogleGenAI
+│   │   │   ├── multimodal.ts                   # Ekstraksi data struk dari file multimodal
+│   │   │   └── wizard.ts                       # AI Wizard input & multi-turn function calling
 │   │   ├── auth/
-│   │   │   └── action.ts                # Server actions registrasi, login, profil, & data user
+│   │   │   └── action.ts                       # Server actions registrasi, login, profil, & data user
 │   │   └── transaction/
-│   │       └── action.ts                # Server actions CRUD transaksi & ringkasan saldo
+│   │       └── action.ts                       # Server actions CRUD transaksi & ringkasan saldo
 │   ├── hooks/
-│   │   └── use-mobile.ts                # Hook deteksi tampilan perangkat seluler
+│   │   └── use-mobile.ts                       # Hook deteksi tampilan perangkat seluler
 │   ├── lib/
-│   │   ├── utils.ts                     # Fungsi utilitas (cn, format mata uang convertToIDR)
-│   │   └── supabase/                    # Konfigurasi klien Supabase (browser, server, & proxy)
+│   │   ├── utils.ts                            # Fungsi utilitas (cn, format mata uang convertToIDR)
+│   │   └── supabase/                           # Konfigurasi klien Supabase (browser, server, & proxy)
+│   ├── mcp/                                    # Modul Model Context Protocol (MCP) Server
+│   │   ├── client.ts                           # Klien auth sesi MCP, query transaksi, & embedding semantik
+│   │   ├── index.ts                            # Entry point MCP Server transport STDIO
+│   │   ├── prompts.ts                          # Kerangka registrasi MCP prompts
+│   │   ├── resources.ts                        # Kerangka registrasi MCP resources
+│   │   ├── server.ts                           # Inisialisasi instance McpServer (kantongku-app-mcp)
+│   │   └── tools.ts                            # Registrasi 6 MCP tools (auth, saldo, transaksi, search)
 │   ├── providers/
-│   │   └── query-client.tsx             # Provider TanStack React Query
-│   └── types/                           # Definisi tipe TypeScript global
-│       ├── ai.d.ts                      # Tipe Conversation
-│       ├── auth.d.ts                    # Tipe User & UserUpdated
-│       └── transaction.d.ts             # Tipe Transaction
-├── .env.example                         # Contoh konfigurasi variabel lingkungan
-├── components.json                      # Konfigurasi Shadcn UI
-├── next.config.ts                       # Konfigurasi Next.js (React Compiler & bodySizeLimit 5 MB)
-└── package.json                         # Daftar dependensi dan skrip npm
+│   │   └── query-client.tsx                    # Provider TanStack React Query
+│   └── types/                                  # Definisi tipe TypeScript global
+│       ├── ai.d.ts                             # Tipe Conversation & ChatSession
+│       ├── auth.d.ts                           # Tipe User & UserUpdated
+│       └── transaction.d.ts                    # Tipe Transaction
+├── .env.example                                # Contoh konfigurasi variabel lingkungan
+├── components.json                             # Konfigurasi Shadcn UI
+├── next.config.ts                              # Konfigurasi Next.js (React Compiler & bodySizeLimit 5 MB)
+└── package.json                                # Daftar dependensi dan skrip npm
 ```
+
+</details>
 
 ---
 
-## Cara Menjalankan Proyek Secara Lokal
+## 🚀 Cara Menjalankan Secara Lokal
 
 ### 1. Prasyarat
 - **Node.js** versi 20 atau lebih baru
-- Akun **Supabase** (untuk basis data PostgreSQL + `pgvector` dan autentikasi)
-- **Google Gemini API Key** (dari Google AI Studio)
+- Akun **Supabase** (PostgreSQL + `pgvector` dan Supabase Auth)
+- **Google Gemini API Key** dari Google AI Studio
 
-### 2. Instalasi Dependensi
+### 2. Clone & Instalasi Dependensi
 ```bash
 git clone https://github.com/farhandwiyan/kantongku-app.git
 cd kantongku-app
@@ -168,7 +258,7 @@ npm install
 ```
 
 ### 3. Konfigurasi Variabel Lingkungan
-Salin berkas `.env.example` menjadi `.env.local`, lalu isi nilai kredensial Anda:
+Salin berkas `.env.example` menjadi `.env.local`, lalu isi kredensial Anda:
 
 ```env
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
@@ -177,22 +267,22 @@ GOOGLE_GEN_AI_API_KEY=<google-gemini-api-key>
 ```
 
 ### 4. Migrasi Basis Data Supabase
-Jalankan skrip SQL berikut secara berurutan melalui **SQL Editor** di dashboard Supabase Anda:
-1. `migrations/1.setup-db.sql` — Membuat ekstensi `vector`, tabel `transactions`, dan kebijakan RLS.
+Jalankan skrip SQL berikut secara berurutan melalui **SQL Editor** di dashboard Supabase:
+
+1. `migrations/1.setup-db.sql` — Membuat ekstensi `vector`, tabel `transactions`, dan kebijakan RLS awal.
 2. `migrations/2.setup-vector.sql` — Membuat fungsi RPC `match_transactions` untuk pencarian kemiripan vektor.
 3. `migrations/3.auth-permission.sql` — Mengatur kebijakan RLS per pengguna pada tabel `transactions`.
 4. `migrations/4.setup-session.sql` — Membuat tabel `chat_sessions` beserta kebijakan RLS per pengguna.
 
-### 5. Menjalankan Server Pengembangan
+### 5. Jalankan Server Pengembangan
 ```bash
 npm run dev
 ```
-
-Buka [http://localhost:3000](http://localhost:3000) pada peramban Anda.
+Buka [http://localhost:3000](http://localhost:3000) di peramban Anda.
 
 ---
 
-## Skrip yang Tersedia
+## 📜 Skrip yang Tersedia
 
 | Perintah | Deskripsi |
 | :--- | :--- |
@@ -200,3 +290,6 @@ Buka [http://localhost:3000](http://localhost:3000) pada peramban Anda.
 | `npm run build` | Membangun aplikasi untuk produksi |
 | `npm run start` | Menjalankan hasil build produksi |
 | `npm run lint` | Memeriksa kualitas kode menggunakan ESLint |
+| `npm run mcp` | Menjalankan MCP Server secara lokal via transport **STDIO** (`tsx src/mcp/index.ts`) |
+| `npm run test-mcp` | Membuka MCP Inspector untuk endpoint **Streamable HTTP** (`http://localhost:3000/mcp`) |
+| `npm run test-mcp:stdio` | Membuka MCP Inspector untuk menguji MCP Server via **STDIO** |
