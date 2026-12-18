@@ -74,7 +74,7 @@ export async function getMcpSession() {
     return cacheSession;
   }
 
-  throw new Error("Plase login with your Kantongku Account.");
+  throw new Error("Please login with your Kantongku Account.");
 }
 
 export async function getBalanceSummary() {
