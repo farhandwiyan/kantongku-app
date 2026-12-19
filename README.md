@@ -1,6 +1,6 @@
 <div align="center">
 
-# 💰 Kantongku
+# Kantongku
 
 **Aplikasi pelacak keuangan pribadi (*personal finance tracker*) berbasis web yang terintegrasi dengan AI & Model Context Protocol (MCP).**
 
@@ -17,41 +17,41 @@ Catat pemasukan dan pengeluaran, pindai struk otomatis, buat grafik wawasan dina
 </p>
 
 <p>
-  <a href="#-fitur-utama">Fitur</a> •
-  <a href="#-mcp-server-model-context-protocol">MCP Server</a> •
-  <a href="#-model-ai-yang-digunakan">Model AI</a> •
-  <a href="#-tech-stack">Tech Stack</a> •
-  <a href="#-struktur-folder">Struktur Folder</a> •
-  <a href="#-cara-menjalankan-secara-lokal">Instalasi</a> •
-  <a href="#-skrip-yang-tersedia">Skrip</a>
+  <a href="#fitur-utama">Fitur</a> •
+  <a href="#mcp-server-model-context-protocol">MCP Server</a> •
+  <a href="#model-ai-yang-digunakan">Model AI</a> •
+  <a href="#tech-stack">Tech Stack</a> •
+  <a href="#struktur-folder">Struktur Folder</a> •
+  <a href="#cara-menjalankan-secara-lokal">Instalasi</a> •
+  <a href="#skrip-yang-tersedia">Skrip</a>
 </p>
 
 </div>
 
 ---
 
-## ✨ Fitur Utama
+## Fitur Utama
 
-### 🔐 1. Autentikasi, Profil & Keamanan Akun
+### 1. Autentikasi, Profil & Keamanan Akun
 - **Registrasi & Login** (`/auth/register`, `/auth/login`): Pendaftaran akun (nama lengkap, email, nomor telepon, kata sandi) dan masuk menggunakan Supabase Auth.
 - **Verifikasi Email Callback** (`/auth/callback`): Penukaran kode autentikasi sesi dari tautan verifikasi email.
 - **Manajemen Profil & Keamanan** (`/dashboard/profile`): Ubah informasi akun (*Account Information*) dan kata sandi (*Security Settings*), lengkap dengan info akun aktif & tombol *Sign Out* di sidebar.
 - **Proteksi Rute Otomatis** (`src/proxy.ts` & `src/lib/supabase/proxy.ts`): Mengarahkan pengguna yang belum login ke `/auth/login` saat mengakses `/dashboard/*`, dan mengarahkan pengguna yang sudah login ke `/dashboard` saat membuka `/auth/*`.
 - **Row Level Security (RLS) Per Pengguna**: Isolasi data berbasis `auth.uid() = user_id` pada tabel `transactions` dan `chat_sessions` di Supabase.
 
-### 📊 2. Dashboard Keuangan (`/dashboard`)
+### 2. Dashboard Keuangan (`/dashboard`)
 - **Ringkasan Saldo (*Balance Card*)**: Menampilkan total **Saving** (tabungan bersih), **Income** (pemasukan), dan **Expenses** (pengeluaran) dalam format Rupiah (IDR).
 - **AI Wizard Input (Teks & Suara)**: Kolom input pintar di Dashboard dan halaman Transaksi. Mendukung perintah bahasa alami maupun rekaman suara (`MediaRecorder`) untuk menambah, mengubah, atau menghapus transaksi secara otomatis.
 - **Generative AI Insight (Grafik Dinamis)**: Menghasilkan visualisasi **Bar Chart** atau **Pie Chart** secara otomatis dari riwayat transaksi berdasarkan permintaan pengguna.
 
-### 🧾 3. Manajemen Transaksi (`/dashboard/transaction`)
+### 3. Manajemen Transaksi (`/dashboard/transaction`)
 - **CRUD Transaksi Lengkap**: Tambah, lihat, ubah (*Update Dialog*), dan hapus (*Delete Dialog*) transaksi dengan validasi skema Zod.
 - **8 Kategori Bawaan**: `Food & Drink`, `Shopping`, `Housing`, `Transportation`, `Entertainment`, `Salary`, `Education`, dan `Others`.
 - **Pencarian & Paginasi**: Pencarian deskripsi (*debounced search*), navigasi halaman (*pagination*), serta pilihan jumlah baris (`1`, `10`, `20`, `50`, `100`).
 - **Pemindai Struk Multimodal (*Receipt Scanner*)**: Unggah atau *drag & drop* berkas **PDF, gambar, audio, maupun video** (maks. 5 MB) untuk mengekstrak nominal, tipe, kategori, tanggal, dan deskripsi langsung ke formulir.
 - **Embedding Otomatis**: Setiap transaksi yang dibuat atau diperbarui otomatis dikonversi menjadi vektor *embedding* **768 dimensi** di `pgvector` untuk pencarian semantik.
 
-### 🤖 4. AI Financial Advisor Chatbot (*Fina*)
+### 4. AI Financial Advisor Chatbot (*Fina*)
 - Dapat diakses dari seluruh halaman dashboard melalui tombol mengambang di pojok kanan bawah (*Drawer*).
 - **Mode Personal *(default)***: Menganalisis data transaksi pribadi pengguna menggunakan *Multi-Turn Function Calling* (`get_transaction`) dan pencarian vektor Supabase (`match_transactions`).
 - **Mode General**: Konsultasi keuangan umum (dana darurat, tabungan, utang, investasi) dengan bahasa Indonesia yang santai, sopan, dan profesional.
@@ -61,9 +61,9 @@ Catat pemasukan dan pengeluaran, pindai struk otomatis, buat grafik wawasan dina
 
 ---
 
-## 🔌 MCP Server (Model Context Protocol)
+## MCP Server (Model Context Protocol)
 
-Kantongku menyediakan **MCP Server** (`kantongku-app-mcp` `v1.0.0`) agar aplikasi AI eksternal (seperti **Claude Desktop**, **Cursor**, **Antigravity**, atau **MCP Inspector**) dapat terhubung langsung untuk memeriksa saldo, memfilter transaksi, dan melakukan pencarian semantik.
+Kantongku menyediakan **MCP Server** (`kantongku-app-mcp` `v1.0.0`) agar aplikasi AI eksternal (seperti **Claude Desktop**, **Cursor**, **Antigravity**, atau **MCP Inspector**) dapat terhubung langsung untuk memeriksa saldo, mengelola transaksi (tambah, lihat, ubah, hapus), dan melakukan pencarian semantik.
 
 ```mermaid
 flowchart LR
@@ -72,7 +72,7 @@ flowchart LR
   Client -->|"Streamable HTTP (/mcp)"| Http["src/app/mcp/route.ts"]
   Stdio --> Server["createMcpServer (src/mcp/server.ts)"]
   Http --> Server
-  Server --> Tools["tools.ts (6 Tools)"]
+  Server --> Tools["tools.ts (9 Tools)"]
   Tools --> McpClient["src/mcp/client.ts"]
   McpClient --> Supabase[("Supabase Auth, DB & pgvector")]
   McpClient --> Gemini["Gemini Embedding 2"]
@@ -95,6 +95,9 @@ flowchart LR
 | `get_balance_summary` | — | Mengambil ringkasan total pemasukan (`totalIncome`), pengeluaran (`totalExpense`), dan tabungan bersih (`savings`). |
 | `get_transactions` | `search?`, `category?`, `type?` (`income` \| `expense`), `page?` *(default: `1`)*, `limit?` *(default: `10`, maks: `100`)* | Mengambil daftar transaksi dengan filter kata kunci, kategori, tipe, dan paginasi. |
 | `semantic_search_transactions` | `query` *(wajib)*, `limit?` *(default: `10`, maks: `50`)* | Mencari transaksi secara semantik menggunakan *vector embedding* (`match_threshold: 0.6`). Otomatis *fallback* ke pencarian teks `getTransactions` jika embedding tidak tersedia. |
+| `create_transactions` | `amount` *(wajib)*, `category` *(wajib)*, `type` *(wajib: `income` \| `expense`)*, `date` *(wajib: `YYYY-MM-DD`)*, `description` *(wajib)* | Menambahkan transaksi pemasukan atau pengeluaran baru lengkap dengan pembuatan *vector embedding* otomatis. |
+| `update_transactions` | `id` *(wajib: UUID)*, `amount?`, `category?`, `type?` (`income` \| `expense`), `date?` (`YYYY-MM-DD`), `description?` | Memperbarui data transaksi milik pengguna secara parsial berdasarkan UUID beserta pembaruan *vector embedding*. |
+| `delete_transactions` | `id` *(wajib: UUID)* | Menghapus transaksi milik pengguna dari riwayat keuangan berdasarkan UUID. |
 
 > [!NOTE]
 > Modul `src/mcp/resources.ts` (`registerResources`) dan `src/mcp/prompts.ts` (`registerPrompts`) sudah disiapkan sebagai kerangka untuk pengembangan *resources* dan *prompts* berikutnya.
@@ -121,7 +124,7 @@ npm run test-mcp:stdio
 
 ---
 
-## 🧠 Model AI yang Digunakan
+## Model AI yang Digunakan
 
 Kantongku memanfaatkan SDK `@google/genai` dengan pemilihan model yang disesuaikan untuk masing-masing fitur:
 
@@ -135,7 +138,7 @@ Kantongku memanfaatkan SDK `@google/genai` dengan pemilihan model yang disesuaik
 
 ---
 
-## 🧰 Tech Stack
+## Tech Stack
 
 | Kategori | Teknologi |
 | :--- | :--- |
@@ -147,7 +150,7 @@ Kantongku memanfaatkan SDK `@google/genai` dengan pemilihan model yang disesuaik
 
 ---
 
-## 📁 Struktur Folder
+## Struktur Folder
 
 <details>
 <summary>Klik untuk melihat struktur direktori lengkap</summary>
@@ -221,18 +224,18 @@ kantongku-app/
 │   │   ├── utils.ts                            # Fungsi utilitas (cn, format mata uang convertToIDR)
 │   │   └── supabase/                           # Konfigurasi klien Supabase (browser, server, & proxy)
 │   ├── mcp/                                    # Modul Model Context Protocol (MCP) Server
-│   │   ├── client.ts                           # Klien auth sesi MCP, query transaksi, & embedding semantik
+│   │   ├── client.ts                           # Klien auth sesi MCP, CRUD & query transaksi, serta embedding semantik
 │   │   ├── index.ts                            # Entry point MCP Server transport STDIO
 │   │   ├── prompts.ts                          # Kerangka registrasi MCP prompts
 │   │   ├── resources.ts                        # Kerangka registrasi MCP resources
 │   │   ├── server.ts                           # Inisialisasi instance McpServer (kantongku-app-mcp)
-│   │   └── tools.ts                            # Registrasi 6 MCP tools (auth, saldo, transaksi, search)
+│   │   └── tools.ts                            # Registrasi 9 MCP tools (auth, saldo, CRUD transaksi, semantic search)
 │   ├── providers/
 │   │   └── query-client.tsx                    # Provider TanStack React Query
 │   └── types/                                  # Definisi tipe TypeScript global
 │       ├── ai.d.ts                             # Tipe Conversation & ChatSession
 │       ├── auth.d.ts                           # Tipe User & UserUpdated
-│       └── transaction.d.ts                    # Tipe Transaction
+│       └── transaction.d.ts                    # Tipe Transaction & TransactionUpdate
 ├── .env.example                                # Contoh konfigurasi variabel lingkungan
 ├── components.json                             # Konfigurasi Shadcn UI
 ├── next.config.ts                              # Konfigurasi Next.js (React Compiler & bodySizeLimit 5 MB)
@@ -243,7 +246,7 @@ kantongku-app/
 
 ---
 
-## 🚀 Cara Menjalankan Secara Lokal
+## Cara Menjalankan Secara Lokal
 
 ### 1. Prasyarat
 - **Node.js** versi 20 atau lebih baru
@@ -282,7 +285,7 @@ Buka [http://localhost:3000](http://localhost:3000) di peramban Anda.
 
 ---
 
-## 📜 Skrip yang Tersedia
+## Skrip yang Tersedia
 
 | Perintah | Deskripsi |
 | :--- | :--- |
