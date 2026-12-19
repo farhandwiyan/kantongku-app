@@ -108,7 +108,7 @@ export function registerTools(server: McpServer) {
           content: [
             {
               type: "text",
-              text: `Error on get transactions: ${error instanceof Error ? error.message : String(error)}`,
+              text: `Error in get balance summary: ${error instanceof Error ? error.message : String(error)}`,
             },
           ],
         };
@@ -165,7 +165,7 @@ export function registerTools(server: McpServer) {
           content: [
             {
               type: "text",
-              text: `Error in get balance summary: ${error instanceof Error ? error.message : String(error)}`,
+              text: `Error on get transactions: ${error instanceof Error ? error.message : String(error)}`,
             },
           ],
         };
@@ -270,11 +270,12 @@ export function registerTools(server: McpServer) {
   server.registerTool(
     "update_transactions",
     {
-      description: "Add a new income or expense transaction in Kantongku.",
+      description:
+        "Update a transaction from financial history.",
       inputSchema: {
         id: z
           .uuid()
-          .describe("Unique identifier (UUID) od the transaction to update"),
+          .describe("Unique identifier (UUID) of the transaction to update"),
         amount: z
           .number()
           .positive()
@@ -300,7 +301,7 @@ export function registerTools(server: McpServer) {
           .describe("Short description of the transaction"),
       },
     },
-    async ({id, ...transaction}) => {
+    async ({ id, ...transaction }) => {
       try {
         const result = await updateTransaction(id, transaction);
         return {
@@ -333,7 +334,7 @@ export function registerTools(server: McpServer) {
       inputSchema: {
         id: z
           .uuid()
-          .describe("Unique identifier (UUID) od the transaction to delete"),
+          .describe("Unique identifier (UUID) of the transaction to delete"),
       },
     },
     async ({ id }) => {
