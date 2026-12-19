@@ -73,7 +73,10 @@ flowchart LR
   Stdio --> Server["createMcpServer (src/mcp/server.ts)"]
   Http --> Server
   Server --> Tools["tools.ts (9 Tools)"]
+  Server --> Resources["resources.ts (2 Resources)"]
+  Server --> Prompts["prompts.ts (1 Prompt)"]
   Tools --> McpClient["src/mcp/client.ts"]
+  Resources --> McpClient
   McpClient --> Supabase[("Supabase Auth, DB & pgvector")]
   McpClient --> Gemini["Gemini Embedding 2"]
 ```
@@ -99,8 +102,18 @@ flowchart LR
 | `update_transactions` | `id` *(wajib: UUID)*, `amount?`, `category?`, `type?` (`income` \| `expense`), `date?` (`YYYY-MM-DD`), `description?` | Memperbarui data transaksi milik pengguna secara parsial berdasarkan UUID beserta pembaruan *vector embedding*. |
 | `delete_transactions` | `id` *(wajib: UUID)* | Menghapus transaksi milik pengguna dari riwayat keuangan berdasarkan UUID. |
 
-> [!NOTE]
-> Modul `src/mcp/resources.ts` (`registerResources`) dan `src/mcp/prompts.ts` (`registerPrompts`) sudah disiapkan sebagai kerangka untuk pengembangan *resources* dan *prompts* berikutnya.
+### Daftar MCP Resources (`src/mcp/resources.ts`)
+
+| Resource | URI | MIME Type | Deskripsi |
+| :--- | :--- | :--- | :--- |
+| `balance` | `kantongku://balance` | `application/json` | Mengembalikan ringkasan saldo terkini (`totalIncome`, `totalExpense`, `savings`). |
+| `recent-transactions` | `kantongku://transactions/recent` | `application/json` | Mengembalikan daftar 10 transaksi terbaru milik pengguna. |
+
+### Daftar MCP Prompts (`src/mcp/prompts.ts`)
+
+| Prompt | Parameter | Deskripsi |
+| :--- | :--- | :--- |
+| `kantongku-health-check` | `focus?` *(opsional, misal: `food spending`, `savings goal`, `entertainment`)* | Template prompt untuk mengaudit kondisi keuangan pengguna menggunakan `get_balance_summary` dan `get_transactions` serta memberikan 3 tips penghematan yang terstruktur. |
 
 ### Menguji MCP Server dengan MCP Inspector
 
@@ -226,8 +239,8 @@ kantongku-app/
 │   ├── mcp/                                    # Modul Model Context Protocol (MCP) Server
 │   │   ├── client.ts                           # Klien auth sesi MCP, CRUD & query transaksi, serta embedding semantik
 │   │   ├── index.ts                            # Entry point MCP Server transport STDIO
-│   │   ├── prompts.ts                          # Kerangka registrasi MCP prompts
-│   │   ├── resources.ts                        # Kerangka registrasi MCP resources
+│   │   ├── prompts.ts                          # Registrasi MCP prompt (kantongku-health-check)
+│   │   ├── resources.ts                        # Registrasi MCP resources (balance & recent-transactions)
 │   │   ├── server.ts                           # Inisialisasi instance McpServer (kantongku-app-mcp)
 │   │   └── tools.ts                            # Registrasi 9 MCP tools (auth, saldo, CRUD transaksi, semantic search)
 │   ├── providers/
