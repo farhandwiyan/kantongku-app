@@ -43,6 +43,7 @@ Catat pemasukan dan pengeluaran, pindai struk otomatis, buat grafik wawasan dina
 - **Ringkasan Saldo (*Balance Card*)**: Menampilkan total **Saving** (tabungan bersih), **Income** (pemasukan), dan **Expenses** (pengeluaran) dalam format Rupiah (IDR).
 - **AI Wizard Input (Teks & Suara)**: Kolom input pintar di Dashboard dan halaman Transaksi. Mendukung perintah bahasa alami maupun rekaman suara (`MediaRecorder`) untuk menambah, mengubah, atau menghapus transaksi secara otomatis.
 - **Generative AI Insight (Grafik Dinamis)**: Menghasilkan visualisasi **Bar Chart** atau **Pie Chart** secara otomatis dari riwayat transaksi berdasarkan permintaan pengguna.
+- **One-Click Financial Audit *(Supabase Remote MCP)***: Fitur pembelajaran pada branch `kantongku-with-mcp-supabase` yang menghubungkan Gemini ke Supabase Remote MCP (`read_only=true&features=database`) dengan guardrail validasi SQL per `user_id` untuk menghasilkan skor kesehatan keuangan (`0–100`), perbandingan cashflow antar periode, breakdown kategori, temuan anomali/pola, rekomendasi penghematan, serta inspektor query SQL.
 
 ### 3. Manajemen Transaksi (`/dashboard/transaction`)
 - **CRUD Transaksi Lengkap**: Tambah, lihat, ubah (*Update Dialog*), dan hapus (*Delete Dialog*) transaksi dengan validasi skema Zod.
@@ -146,6 +147,7 @@ Kantongku memanfaatkan SDK `@google/genai` dengan pemilihan model yang disesuaik
 | **AI Financial Advisor Chatbot** *(General & Personal)* | `handleChat`, `generalChat`, `handleChatStreaming` (`src/features/ai/chat.ts`) | `gemini-3.5-flash` | Respons *streaming*, riwayat *multi-turn*, *Thinking Mode*, *Safety Settings*, dan *Function Calling* (`get_transaction`). |
 | **AI Wizard Input** *(Teks & Suara)* | `handleWizardInput`, `handleWizardTools` (`src/features/ai/wizard.ts`) | `gemini-3.5-flash` | Memproses input teks dan audio (*inlineData*) untuk eksekusi CRUD transaksi dengan *Multi-Turn Function Calling*. |
 | **Generative AI Insight** *(Bar & Pie Chart)* | `generateChart` (`src/features/ai/generative-content.ts`) | `gemini-3.5-flash` | Menganalisis transaksi relevan dan menghasilkan JSON terstruktur (*responseSchema*) untuk grafik. |
+| **One-Click Financial Audit** *(Supabase Remote MCP)* | `generateFinancialAudit` (`src/features/ai/audit.ts`) | `gemini-3.5-flash` | *Multi-turn* agregasi SQL read-only via Supabase Remote MCP (`execute_sql`) + sintesis laporan JSON terstruktur (*responseSchema*). |
 | **Pemindai Struk** *(Receipt Scanner)* | `extractReceiptData` (`src/features/ai/multimodal.ts`) | `gemini-3.5-flash-lite` | Ekstraksi data transaksi cepat dari berkas multimodal (PDF, gambar, audio, video). |
 | **Vector Embedding & Pencarian Semantik** | `generateEmbedding`, `findEmbedding` (`src/features/ai/embedding.ts`), `generateEmbeddingMCP` (`src/mcp/client.ts`) | `gemini-embedding-2` | Menghasilkan vektor berdimensi `768` untuk `pgvector` dan dicocokkan melalui RPC `match_transactions`. |
 
@@ -198,6 +200,7 @@ kantongku-app/
 │   │       │   ├── dashboard-content.tsx       # Kontainer konten dashboard & query ringkasan saldo
 │   │       │   ├── delete-chat-session-dialog.tsx # Dialog konfirmasi hapus sesi chat
 │   │       │   ├── file-dropzone-input.tsx     # Komponen drag & drop pemindai struk multimodal
+│   │       │   ├── financial-audit-card.tsx    # Kartu One-Click Financial Audit via Supabase Remote MCP
 │   │       │   ├── generative-content.tsx      # Komponen pembuat grafik AI (Bar & Pie Chart)
 │   │       │   └── wizard-input.tsx            # Input AI Wizard (teks & perekam suara)
 │   │       ├── profile/                        # Rute manajemen profil & keamanan akun
@@ -220,6 +223,7 @@ kantongku-app/
 │   │   └── transaction-constant.ts             # Daftar kategori & skema Zod transaksi
 │   ├── features/                               # Logika bisnis & Server Actions
 │   │   ├── ai/                                 # Modul layanan AI (Gemini)
+│   │   │   ├── audit.ts                        # Server action One-Click Financial Audit via Supabase Remote MCP
 │   │   │   ├── chat.ts                         # Chatbot & CRUD sesi chat (streaming + function calling)
 │   │   │   ├── embedding.ts                    # Pembuatan embedding & pencarian vektor Supabase
 │   │   │   ├── function-transaction.ts         # Deklarasi tool/function Gemini untuk CRUD transaksi
@@ -247,6 +251,7 @@ kantongku-app/
 │   │   └── query-client.tsx                    # Provider TanStack React Query
 │   └── types/                                  # Definisi tipe TypeScript global
 │       ├── ai.d.ts                             # Tipe Conversation & ChatSession
+│       ├── audit.d.ts                          # Tipe AuditPeriod & FinancialAuditReport
 │       ├── auth.d.ts                           # Tipe User & UserUpdated
 │       └── transaction.d.ts                    # Tipe Transaction & TransactionUpdate
 ├── .env.example                                # Contoh konfigurasi variabel lingkungan
@@ -280,7 +285,11 @@ Salin berkas `.env.example` menjadi `.env.local`, lalu isi kredensial Anda:
 NEXT_PUBLIC_SUPABASE_URL=https://<project-ref>.supabase.co
 NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY=<supabase-publishable-or-anon-key>
 GOOGLE_GEN_AI_API_KEY=<google-gemini-api-key>
+SUPABASE_PAT=<scoped-read-only-supabase-pat>
 ```
+
+> [!TIP]
+> Untuk `SUPABASE_PAT`, buat **Scoped Personal Access Token** di **Supabase Dashboard → Account Settings → Access Tokens** yang dibatasi hanya untuk proyek Kantongku dengan permission **Database: Read** (read-only).
 
 ### 4. Migrasi Basis Data Supabase
 Jalankan skrip SQL berikut secara berurutan melalui **SQL Editor** di dashboard Supabase:

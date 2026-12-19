@@ -4,6 +4,7 @@ import { useQuery } from "@tanstack/react-query";
 import { BalanceCard } from "./balance-card";
 import WizardInput from "./wizard-input";
 import { getBalanceSummary } from "@/features/transaction/action";
+import FinancialAuditCard from "./financial-audit-card";
 import GenerativeContent from "./generative-content";
 
 export default function DashboardContent() {
@@ -16,7 +17,8 @@ export default function DashboardContent() {
     <section id="content" className="space-y-4">
       <WizardInput refetch={refetch} />
       <BalanceCard data={data} error={error} />
-      <GenerativeContent/>
+      <FinancialAuditCard />
+      <GenerativeContent />
     </section>
   );
 }
